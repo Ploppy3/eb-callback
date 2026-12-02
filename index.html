@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank consent callback</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; color: #111; }
+  code, textarea { font: 13px/1.4 ui-monospace, monospace; }
+  textarea { width: 100%; height: 9rem; padding: .5rem; box-sizing: border-box; }
+  .ok { color: #0a7; } .bad { color: #b00; }
+</style>
+<h1>Bank consent callback</h1>
+<p id="msg">Waiting for parameters…</p>
+<h2>Full URL</h2>
+<textarea id="url" readonly></textarea>
+<h2>Parameters</h2>
+<pre id="params"></pre>
+<p><small>This page only echoes the query string of the URL it was opened with. Nothing is sent anywhere.</small></p>
+<script>
+  const q = new URLSearchParams(location.search);
+  const out = {};
+  for (const [k, v] of q) out[k] = v;
+  document.getElementById("url").value = location.href;
+  document.getElementById("params").textContent = Object.keys(out).length
+    ? JSON.stringify(out, null, 2)
+    : "(none)";
+  const msg = document.getElementById("msg");
+  if (q.get("code")) {
+    msg.className = "ok";
+    msg.textContent = "Authorisation approved — a code was returned.";
+  } else if (q.get("error")) {
+    msg.className = "bad";
+    msg.textContent = "Authorisation failed: " + q.get("error") + (q.get("error_description") ? " — " + q.get("error_description") : "");
+  } else {
+    msg.textContent = "Page reachable. Open it through the bank consent flow to see parameters.";
+  }
+</script>
